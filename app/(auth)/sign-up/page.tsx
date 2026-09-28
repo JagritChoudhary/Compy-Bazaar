@@ -5,6 +5,7 @@ import { useRouter } from "next/router";
 import { NextResponse } from "next/server";
 import React from "react";
 import * as z from "zod";
+import { easeInOut, motion } from "motion/react";
 
 export default function SignUp() {
   const { signUp, errors, fetchStatus } = useSignUp();
@@ -76,8 +77,33 @@ const handleVerify = async (e:React.SubmitEvent<HTMLFormElement>) =>{
 
 }
 
-if(signUp.status ==="complete"||isSignedIn) {return null}
+if(signUp.status ==="complete"||isSignedIn) {router.replace("/dashboard")} // when signed up and explicitly gone to /signup or any authenticated user is present
 
+return(
+  <div>
+    {
+      <motion.div className="flex flex-col w-full border border-primary/20"
+      initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ ease: easeInOut, duration: 0.3 }}>
+          <h1>Sign-up</h1>
+
+      </motion.div>
+    }
+
+
+
+
+
+
+    {signUp.missingFields.length===0 && signUp.unverifiedFields.includes("email_address") && signUp.status==="missing_requirements" && (
+      <div></div>
+    )
+  
+}
+  </div>
+)
+ 
 
 
 }
