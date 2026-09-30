@@ -1,11 +1,17 @@
 "use client";
 
 import { useAuth, useSignUp } from "@clerk/nextjs";
-import { useRouter } from "next/router";
-import { NextResponse } from "next/server";
+import { useRouter } from "next/navigation";
 import React from "react";
 import * as z from "zod";
 import { easeInOut, motion } from "motion/react";
+import { Card,CardHeader,CardTitle,CardDescription,CardContent,CardFooter } from "../../../Components/ui/card";
+import{Button} from "../../../Components/ui/button"
+import { Input } from "../../../Components/ui/input";
+import { Label } from "../../../Components/ui/label";
+import { toast } from "sonner";
+import { Ghost } from "lucide-react";
+
 
 export default function SignUp() {
   const { signUp, errors, fetchStatus } = useSignUp();
@@ -26,6 +32,7 @@ export default function SignUp() {
   });
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault()
     try {
       const formdata = new FormData(e.currentTarget);
     const result = BuyerSchema.safeParse({
@@ -34,28 +41,39 @@ export default function SignUp() {
        name: formdata.get("username")
     })
     if(!result.success){
-      console.log(result.error.issues);
+   const err = result.error.issues[0].message
+   toast.error(err)
       return
       
     }
-    const{emailAddress,password} = result.data // takes shape from buyerSchema
+    const{emailAddress,password,name} = result.data // takes shape from buyerSchema
 
       const { error } = await signUp.password({
         emailAddress :emailAddress,
         password,
+        username:name
       });
-      if (error) {
-        return NextResponse.json({ error: error }, { status: 500 });
-      }
+     
 
-      if (!error) await signUp.verifications.sendEmailCode();
+      if (error) {
+      console.log("Clerk error:", error);
+      return;
+    }
+       await signUp.verifications.sendEmailCode();
+       console.log("Verification code sent");
+
+    console.log("STATUS:", signUp.status);
+    console.log("MISSING:", signUp.missingFields);
+    console.log("UNVERIFIED:", signUp.unverifiedFields);
+
     } catch (error) {
-      return NextResponse.json({ error: error }, { status: 500 });
+      console.log("Signup failed",error)
     }
   };
 
 //now verification redirection decorate url and page design and logic.
 const handleVerify = async (e:React.SubmitEvent<HTMLFormElement>) =>{
+  e.preventDefault()
   const formdata = new FormData(e.currentTarget) 
   const code = formdata.get("code") as string
   await signUp.verifications.verifyEmailCode({
@@ -80,27 +98,83 @@ const handleVerify = async (e:React.SubmitEvent<HTMLFormElement>) =>{
 if(signUp.status ==="complete"||isSignedIn) {router.replace("/dashboard")} // when signed up and explicitly gone to /signup or any authenticated user is present
 
 return(
-  <div>
+  <div className="flex flex-col w-full mx-auto p-4 justify-center items-center">
     {
-      <motion.div className="flex flex-col w-full border border-primary/20"
+      signUp.missingFields.length===0 && signUp.unverifiedFields.includes("email_address") && signUp.status==="missing_requirements" ? (    // only render signup until unverified feild is email thats it 
+         <motion.div
+     initial={{opacity:0,y:-20}}
+     animate={{opacity:1,y:0}}
+     transition={{ease:easeInOut, duration:0.3}}
+     className="flex flex-col  py-10 px-30 justify-center items-center  border border-primary/20 mt-30 rounded-2xl">
+        <h1 className="text-3xl font-semibold tracking-tight">Verify your account</h1>
+        <form onSubmit={handleVerify} className="flex flex-col gap-3 pt-10 pb-4">
+          <div className="flex gap-3 w-full justify-between items-center text-lg pr-10 p-3">
+          Code
+            <Input id="code" name="code" type="text" className="py-4 rounded-lg "/>
+          </div>
+          {errors.fields.code && <p>{errors.fields.code.message}</p>}
+          <Button type="submit" className="p-5 mx-auto rounded-xl" disabled={fetchStatus === 'fetching'} variant="default">
+            Verify
+          </Button>
+        </form>
+        <Button className="rounded-xl" onClick={() => signUp.verifications.sendEmailCode()}>I need a new code</Button>
+    
+      </motion.div>
+    ):(
+  
+    
+   <form onSubmit={handleSubmit}> 
+
+      <motion.div className="flex flex-col   p-6 py-10 justify-center items-center mx-5  my-4 "
       initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ ease: easeInOut, duration: 0.3 }}>
-          <h1>Sign-up</h1>
-
+          
+        <Card className="p-6  rounded-xl ">
+      <CardHeader className="p-6 pb-4">
+        <CardTitle className="flex justify-center items-center font-bold text-4xl tracking-tight pb-2">Create an account</CardTitle>
+        <CardDescription className="flex justify-center items-center tracking-tight">Start selling or explore components for free</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-5 p-6 pt-0">
+        <div className="space-y-1.5">
+          <Label htmlFor="signup-name">Full name</Label>
+          <Input id="signup-name" name="username" className="rounded-lg py-1" placeholder="Ada Lovelace" />
+        </div>
+        
+        <div className="space-y-1.5">
+          <Label htmlFor="signup-email">Work email</Label>
+          <Input id="signup-email" name="emailAddress" className ="rounded-lg py-1"type="email" placeholder="you@company.com" />
+          {errors.fields.emailAddress&&<p>{errors.fields.emailAddress.message}</p>}
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="password">password</Label>
+          <Input id="password" name="password" type ="password"className="rounded-lg py-1" placeholder="password" />
+          {/* {errors.fields.password&&<p>{errors.fields.password.message}</p>} */}
+        </div>
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          By continuing you agree to our Terms and Privacy Policy.
+        </p>
+      </CardContent>
+      <CardFooter className="p-6 pt-0">
+        <Button className="w-full transition-transform active:scale-[0.96]"
+        type="submit" disabled={fetchStatus==="fetching"}>Create account</Button>
+      </CardFooter>
+    </Card>
+   <div id="clerk-captcha" className="p-6" />
       </motion.div>
-    }
+     
+   
+     </form> ) 
 
 
 
 
 
 
-    {signUp.missingFields.length===0 && signUp.unverifiedFields.includes("email_address") && signUp.status==="missing_requirements" && (
-      <div></div>
-    )
   
+     
 }
+ 
   </div>
 )
  
