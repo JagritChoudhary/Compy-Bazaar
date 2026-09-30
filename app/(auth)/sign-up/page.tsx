@@ -10,7 +10,7 @@ import{Button} from "../../../Components/ui/button"
 import { Input } from "../../../Components/ui/input";
 import { Label } from "../../../Components/ui/label";
 import { toast } from "sonner";
-import { Ghost } from "lucide-react";
+
 
 
 export default function SignUp() {
@@ -62,10 +62,7 @@ export default function SignUp() {
        await signUp.verifications.sendEmailCode();
        console.log("Verification code sent");
 
-    console.log("STATUS:", signUp.status);
-    console.log("MISSING:", signUp.missingFields);
-    console.log("UNVERIFIED:", signUp.unverifiedFields);
-
+   
     } catch (error) {
       console.log("Signup failed",error)
     }
@@ -113,11 +110,11 @@ return(
             <Input id="code" name="code" type="text" className="py-4 rounded-lg "/>
           </div>
           {errors.fields.code && <p>{errors.fields.code.message}</p>}
-          <Button type="submit" className="p-5 mx-auto rounded-xl" disabled={fetchStatus === 'fetching'} variant="default">
+          <Button type="submit" className="p-5 mx-auto rounded-xl cursor-pointer" disabled={fetchStatus === 'fetching'} variant="default">
             Verify
           </Button>
         </form>
-        <Button className="rounded-xl" onClick={() => signUp.verifications.sendEmailCode()}>I need a new code</Button>
+        <Button className="rounded-xl cursor-pointer" onClick={() => signUp.verifications.sendEmailCode()}>I need a new code</Button>
     
       </motion.div>
     ):(
@@ -156,7 +153,7 @@ return(
         </p>
       </CardContent>
       <CardFooter className="p-6 pt-0">
-        <Button className="w-full transition-transform active:scale-[0.96]"
+        <Button className="w-full transition-transform active:scale-[0.96] cursor-pointer"
         type="submit" disabled={fetchStatus==="fetching"}>Create account</Button>
       </CardFooter>
     </Card>
