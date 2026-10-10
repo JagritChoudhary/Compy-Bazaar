@@ -9,6 +9,7 @@ datasource db {
 
 model Creator {
   id       String     @id @default(uuid())
+  clerkID   String    @unique
   name     String
   email    String
   socials  String[]
@@ -17,6 +18,7 @@ model Creator {
 
 model Buyer {
   id      String     @id @default(uuid())
+  clerkID   String    @unique
   email   String
   name    String?
   orders  Products[]

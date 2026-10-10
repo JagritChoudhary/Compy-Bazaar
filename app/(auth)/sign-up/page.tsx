@@ -139,12 +139,12 @@ return(
         </div>
         
         <div className="space-y-1.5">
-          <Label htmlFor="signup-email">Work email</Label>
+          <Label htmlFor="signup-email">Email</Label>
           <Input id="signup-email" name="emailAddress" className ="rounded-lg py-1"type="email" placeholder="you@company.com" />
           {errors.fields.emailAddress&&<p>{errors.fields.emailAddress.message}</p>}
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="password">password</Label>
+          <Label htmlFor="password">Password</Label>
           <Input id="password" name="password" type ="password"className="rounded-lg py-1" placeholder="password" />
           {/* {errors.fields.password&&<p>{errors.fields.password.message}</p>} */}
         </div>
