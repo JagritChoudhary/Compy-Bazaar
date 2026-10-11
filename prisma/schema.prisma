@@ -9,18 +9,20 @@ datasource db {
 
 model Creator {
   id       String     @id @default(uuid())
-  clerkID   String    @unique
+  clerkID  String     @unique
   name     String
   email    String
+
   socials  String[]
   products Products[]
 }
 
 model Buyer {
   id      String     @id @default(uuid())
-  clerkID   String    @unique
+  clerkID String     @unique
   email   String
   name    String?
+
   orders  Products[]
   library String[]
 }
@@ -44,3 +46,4 @@ enum TYPE {
   CODE_SNIPPET
   LOGO
 }
+

@@ -15,16 +15,29 @@ try {
     console.log(`webhook received with ${id} and type ${evntType}`);
 
     if(evntType ==="user.created"){
-        const{id,username,email_addresses} = evnt.data
+        const{id,username,email_addresses,unsafe_metadata} = evnt.data
+        const role = unsafe_metadata?.role == "creator"? "creator" : "buyer" 
+        if(role==="creator"){
         await prisma.buyer.upsert({
             where:{clerkID:id},
             update :{},
             create:{
                 clerkID:id,
                 name:`${username}`,
-                email:email_addresses[0].email_address
+                email:email_addresses[0].email_address,
+                
             }
-        })
+        })}
+        else{
+            await prisma.buyer.upsert({
+            where:{clerkID:id},
+            update :{},
+            create:{
+                clerkID:id,
+                name:`${username}`,
+                  email:email_addresses[0].email_address,}
+
+        })}
     }
     return NextResponse.json({message:"User Created"} ,{status:200})
 } catch (err) {

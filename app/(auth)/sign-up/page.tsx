@@ -3,7 +3,7 @@
 import { useAuth, useSignUp } from "@clerk/nextjs";
 import { easeInOut, motion } from "motion/react";
 import { useRouter } from "next/navigation";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
 import * as z from "zod";
 import { Button } from "../../../Components/ui/button";
@@ -17,14 +17,33 @@ import {
 } from "../../../Components/ui/card";
 import { Input } from "../../../Components/ui/input";
 import { Label } from "../../../Components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/Components/ui/select";
+
+type Role = "buyer" | "creator";
 
 export default function SignUp() {
   const { signUp, errors, fetchStatus } = useSignUp();
   const { isSignedIn } = useAuth();
   const router = useRouter();
 
-  const BuyerSchema = z.object({
-    name: z.string(),
+  // Radix Select doesn't reliably appear in FormData, so keep role in state
+  const [role, setRole] = useState<Role>("buyer");
+
+  const UserSchema = z.object({
+    username: z
+      .string()
+      .min(4, "Username must be at least 4 characters")
+      .max(64)
+      .regex(
+        /^[a-zA-Z0-9_-]+$/,
+        "Username can only contain letters, numbers, _ and -",
+      ),
     emailAddress: z.email("Enter valid email address"),
     password: z
       .string()
@@ -34,42 +53,45 @@ export default function SignUp() {
         /^(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8,}$/,
         "Password must contain 8+ characters, one capital letter, one number, and one symbol",
       ),
+    role: z.enum(["buyer", "creator"]),
   });
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     try {
       const formdata = new FormData(e.currentTarget);
-      const result = BuyerSchema.safeParse({
-        emailAddress: formdata.get("emailAddress") as string,
-        password: formdata.get("password") as string,
-        name: formdata.get("username"),
+      const result = UserSchema.safeParse({
+        emailAddress: formdata.get("emailAddress"),
+        password: formdata.get("password"),
+        username: formdata.get("username"),
+        role, // from state
       });
       if (!result.success) {
-        const err = result.error.issues[0].message;
-        toast.error(err);
+        toast.error(result.error.issues[0].message);
         return;
       }
-      const { emailAddress, password, name } = result.data; // takes shape from buyerSchema
+      const { emailAddress, password, username, role: safeRole } = result.data;
 
       const { error } = await signUp.password({
-        emailAddress: emailAddress,
+        emailAddress,
         password,
-        username: name,
+        username,
+        unsafeMetadata: { role: safeRole }, // webhook reads data.unsafe_metadata.role
       });
 
       if (error) {
         console.log("Clerk error:", error);
+        toast.error(error.message);
         return;
       }
       await signUp.verifications.sendEmailCode();
       console.log("Verification code sent");
     } catch (error) {
       console.log("Signup failed", error);
+      toast.error("Signup failed. Please try again.");
     }
   };
 
-  //now verification redirection decorate url and page design and logic.
   const handleVerify = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formdata = new FormData(e.currentTarget);
@@ -92,14 +114,14 @@ export default function SignUp() {
   useEffect(() => {
     if (signUp.status === "complete" || isSignedIn) {
       router.replace("/dashboard");
-    } // when signed up and explicitly gone to /signup or any authenticated user is present
+    } // when signed up and explicitly gone to /sign-up or any authenticated user is present
   }, [signUp.status, isSignedIn, router]);
 
   return (
     <div className="flex flex-col w-full mx-auto p-4 justify-center items-center">
       {signUp.missingFields.length === 0 &&
       signUp.unverifiedFields.includes("email_address") &&
-      signUp.status === "missing_requirements" ? ( // only render signup until unverified feild is email thats it
+      signUp.status === "missing_requirements" ? ( // only render signup until unverified field is email
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -158,13 +180,16 @@ export default function SignUp() {
               </CardHeader>
               <CardContent className="flex flex-col gap-5 p-6 pt-0">
                 <div className="space-y-1.5">
-                  <Label htmlFor="signup-name">Full name</Label>
+                  <Label htmlFor="signup-name">Username</Label>
                   <Input
                     id="signup-name"
                     name="username"
                     className="rounded-lg py-1"
-                    placeholder="Ada Lovelace"
+                    placeholder="ada_lovelace"
                   />
+                  {errors.fields.username && (
+                    <p>{errors.fields.username.message}</p>
+                  )}
                 </div>
 
                 <div className="space-y-1.5">
@@ -180,6 +205,7 @@ export default function SignUp() {
                     <p>{errors.fields.emailAddress.message}</p>
                   )}
                 </div>
+
                 <div className="space-y-1.5">
                   <Label htmlFor="password">Password</Label>
                   <Input
@@ -189,8 +215,28 @@ export default function SignUp() {
                     className="rounded-lg py-1"
                     placeholder="password"
                   />
-                  {/* {errors.fields.password&&<p>{errors.fields.password.message}</p>} */}
                 </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="role">Register as</Label>
+                  <Select
+                    value={role}
+                    onValueChange={(v) => setRole(v as Role)}
+                  >
+                    <SelectTrigger id="role" className="w-full rounded-lg">
+                      <SelectValue placeholder="Select a role" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="buyer">
+                        Buyer (explore components)
+                      </SelectItem>
+                      <SelectItem value="creator">
+                        Creator (start selling)
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
                 <p className="text-xs leading-relaxed text-muted-foreground">
                   By continuing you agree to our Terms and Privacy Policy.
                 </p>
