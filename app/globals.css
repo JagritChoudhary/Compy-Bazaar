@@ -140,7 +140,7 @@
     0 at var(--theme-x) var(--theme-y)
   );
 
-  animation: theme-reveal 1800ms ease-out forwards;
+  animation: theme-reveal 2000ms ease-out forwards;
 }
 
 @keyframes theme-reveal {

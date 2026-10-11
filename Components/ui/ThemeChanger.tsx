@@ -31,8 +31,9 @@ return(
     type="button"
     onClick={toggleTheme}
     className="cursor-pointer">
-        <Sun className="h-5 w-5 dark:hidden"></Sun>
-        <Moon className="hidden h-5 w-5 dark:block"></Moon>
+        <Sun 
+        className="hidden h-7 w-7 dark:block"></Sun>
+        <Moon className=" h-7 w-6 dark:hidden"></Moon>
 
     </button>
 )
