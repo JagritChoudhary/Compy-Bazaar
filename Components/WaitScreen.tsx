@@ -1,3 +1,4 @@
+"use client"
 import { useEffect } from "react";
 import {useRouter } from "next/navigation";
 
@@ -13,6 +14,6 @@ export default function Waitscreen(){
       }
     }, [router])
 
-    return <p>Setting up your account</p>
+    return <p className="flex justify-center items-center">Setting up your account</p>
     
 }

@@ -8,7 +8,7 @@ import Waitscreen from "@/Components/WaitScreen"
 
 
 
-export async function Dashboard() {
+export default async function Dashboard() {
     
 const{userId} = await auth()
     
@@ -21,8 +21,8 @@ const{userId} = await auth()
           //handling undefined and null 
       }
      const [buyer,creator] =  await Promise.all([
-      await prisma.buyer.findUnique({where:{clerkID:userId}}),
-      await prisma.creator.findUnique({where:{clerkID:userId}})        ]
+       prisma.buyer.findUnique({where:{clerkID:userId}}),
+       prisma.creator.findUnique({where:{clerkID:userId}}) ] //we dont need to write await here as we wrote above
      )
 
     if(buyer){

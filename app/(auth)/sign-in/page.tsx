@@ -62,6 +62,7 @@ export default function SignIn(){
                 })    
             if(error){
                  console.log("Clerk error:", error);
+                 toast.error(`${error.message}Account doesnt exist`)
                  
             }
             

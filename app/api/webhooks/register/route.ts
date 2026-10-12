@@ -9,21 +9,24 @@ try {
     if(!evnt){
         console.error("invalid req");
         
-    }
-    const{id} = evnt.data
+    } //for learning
+    
     const evntType = evnt.type
-    console.log(`webhook received with ${id} and type ${evntType}`);
+    console.log(`webhook received with type ${evntType}`);
 
     if(evntType ==="user.created"){
         const{id,username,email_addresses,unsafe_metadata} = evnt.data
-        const role = unsafe_metadata?.role == "creator"? "creator" : "buyer" 
+        const role = unsafe_metadata?.role == "creator"? "creator" : "buyer" //extra validation
+        const name = username ??"" //to avoid null 
+      
+
         if(role==="creator"){
-        await prisma.buyer.upsert({
+        await prisma.creator.upsert({
             where:{clerkID:id},
             update :{},
             create:{
                 clerkID:id,
-                name:`${username}`,
+                name:name,
                 email:email_addresses[0].email_address,
                 
             }
@@ -34,7 +37,7 @@ try {
             update :{},
             create:{
                 clerkID:id,
-                name:`${username}`,
+                name:name,
                   email:email_addresses[0].email_address,}
 
         })}
@@ -42,7 +45,7 @@ try {
     return NextResponse.json({message:"User Created"} ,{status:200})
 } catch (err) {
     console.error("Error verifying webhook",err);
-    return NextResponse.json({message:"Error verifying webhook"},{status:400})
+    return NextResponse.json({message:"Error verifying webhook"},{status:500})
     
 }
 
