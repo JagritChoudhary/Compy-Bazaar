@@ -76,7 +76,7 @@ export default function SignUp() {
         emailAddress,
         password,
         username,
-        unsafeMetadata: { role: safeRole }, // webhook reads data.unsafe_metadata.role
+        unsafeMetadata: { role: safeRole }, // webhook reads data.unsafe_metadata.role renamed role: safeRole
       });
 
       if (error) {
