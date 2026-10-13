@@ -8,23 +8,29 @@ datasource db {
 }
 
 model Creator {
-  id       String     @id @default(uuid())
-  clerkID  String     @unique
-  name     String
-  email    String
-
-  socials  String[]
-  products Products[]
+  id                 String     @id @default(uuid())
+  clerkId            String     @unique
+  name               String
+  email              String
+  avatar             String?
+  GithubUrl          String?
+  TwitterUrl         String?
+  OnboardingComplete Boolean    @default(false)
+  products           Products[]
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
 }
 
 model Buyer {
-  id      String     @id @default(uuid())
-  clerkID String     @unique
+  id      String  @id @default(uuid())
+  clerkId String  @unique
   email   String
   name    String?
 
-  orders  Products[]
-  library String[]
+  orders    Products[]
+  library   String[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
 }
 
 model Products {
@@ -46,4 +52,3 @@ enum TYPE {
   CODE_SNIPPET
   LOGO
 }
-

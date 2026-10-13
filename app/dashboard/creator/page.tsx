@@ -1,5 +1,9 @@
-"use client"
+"use client";
 
-export default function CreatorDashboard(){
-    return(<h1>hi</h1>)
+import { Plus } from "lucide-react";
+export default function CreatorDashboard() {
+  return (
+    <div>
+      </div>
+  );
 }

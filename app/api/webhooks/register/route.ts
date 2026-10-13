@@ -6,10 +6,6 @@ import {NextRequest, NextResponse} from "next/server"
 export  async function POST(req:NextRequest){
 try {
     const evnt = await verifyWebhook(req)
-    if(!evnt){
-        console.error("invalid req");
-        
-    } //for learning
     
     const evntType = evnt.type
     console.log(`webhook received with type ${evntType}`);
@@ -22,10 +18,10 @@ try {
 
         if(role==="creator"){
         await prisma.creator.upsert({
-            where:{clerkID:id},
+            where:{clerkId:id},
             update :{},
             create:{
-                clerkID:id,
+                clerkId:id,
                 name:name,
                 email:email_addresses[0].email_address,
                 
@@ -33,10 +29,10 @@ try {
         })}
         else{
             await prisma.buyer.upsert({
-            where:{clerkID:id},
+            where:{clerkId:id},
             update :{},
             create:{
-                clerkID:id,
+                clerkId:id,
                 name:name,
                   email:email_addresses[0].email_address,}
 
@@ -45,7 +41,7 @@ try {
     return NextResponse.json({message:"User Created"} ,{status:200})
 } catch (err) {
     console.error("Error verifying webhook",err);
-    return NextResponse.json({message:"Error verifying webhook"},{status:500})
+    return NextResponse.json({message:"Error verifying webhook"},{status:400})
     
 }
 
