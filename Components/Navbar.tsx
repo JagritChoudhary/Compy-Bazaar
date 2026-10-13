@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Button } from "./ui/button";
 import { useAuth, useClerk } from "@clerk/nextjs";
 import { usePathname } from "next/navigation";
-const Navbar = () => {
+export default function Navbar ()  {
 
     const { isSignedIn } = useAuth();
     const{signOut} = useClerk()
@@ -46,4 +46,4 @@ const Navbar = () => {
     </nav>)
   
 };
-export default Navbar;
+
