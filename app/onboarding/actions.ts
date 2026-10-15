@@ -1,18 +1,25 @@
 
 "use server";
 
+import prisma from "@/lib/db";
+import { auth } from "@clerk/nextjs/server";
+
+
 import { z } from "zod";
 
 const onboardingSchema = z.object({
   Bio: z.string().min(1).max(100),
-  Github_Link: z.url(),
-  Twitter_Link: z.union([z.url(), z.literal("")]).optional(),
+  Github_URL: z.url(),
+  Twitter_URL: z.url().optional(),
   Avatar: z.url(),
 });
+type onBoardingValues = z.infer<typeof onboardingSchema> 
+export async function saveOnboarding(values:onBoardingValues){
+  //e.preventDefault() to prevent default behaviour of browser reloading. and not required in server action
+  const{userId}= await auth()
 
-export async function saveOnboarding(formData: unknown) {
-  const result = onboardingSchema.safeParse(formData);
-
+  if(!userId){return {message:"please sign-in first"}}
+  const result = onboardingSchema.safeParse(values)
   if (!result.success) {
     return {
       success: false,
@@ -21,11 +28,31 @@ export async function saveOnboarding(formData: unknown) {
   }
 
   const data = result.data;
-
-  // TODO: Verify the signed-in user with Clerk.
-  // TODO: Save data to your database using Prisma.
-
   console.log(data);
+  
 
-  return { success: true };
+  try {
+    await prisma.creator.update({
+    where: { clerkId: userId },
+    data: {
+      Bio:data.Bio,
+      GithubUrl:data.Github_URL,
+      TwitterUrl:data.Twitter_URL,
+      avatar:data.Avatar,
+      OnboardingComplete :true
+    }
+  })
+   return { success: true };
+  } catch (error) {
+    console.log("OnBoarding error" ,error);
+    return {
+      success: false,
+      error: "Failed to save onboarding data.",
+    };
+    
+  }
+
+
+
+ 
 }

@@ -5,6 +5,10 @@ import{zodResolver} from "@hookform/resolvers/zod"
 import { Input } from "@/Components/ui/input"
 import { Label } from "@/Components/ui/label"
 import { Button } from "@/Components/ui/button"
+import { saveOnboarding } from "@/app/onboarding/actions"
+import { motion } from "motion/react"
+import { useState } from "react"
+
 const OnBoardingForm = z.object({
     Bio:z.string()
     .min(1)
@@ -21,12 +25,18 @@ export  const OnboardingDialogue = ()=>{
 const{register,handleSubmit,formState:{errors}} = useForm<onBoardingValues>({
     resolver:zodResolver(OnBoardingForm)
 })
-function onSubmit(data:onBoardingValues){
-    console.log(data);
-    
+const[onBoarding,setOnboarding] = useState<boolean>(true) //onboarding required
+async function onSubmit(data:onBoardingValues){
+    const result = await saveOnboarding(data)
+    if(!result.success){
+        console.log(result.message && result.error,"onBoarding failed");
+        return //stopping execution
+    }
+    setOnboarding(false)
 }
 return(
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col justify-center items-center">
+    <motion.div>
+    {onBoarding && (<form onSubmit={handleSubmit(onSubmit)} className="flex flex-col justify-center items-center">
        <div> <Label>Bio</Label>
         <Input {...register("Bio")}></Input>
        {errors.Bio&&<p>{errors.Bio.message}</p>}</div>
@@ -41,6 +51,6 @@ return(
        <input {...register("Avatar")} />
         {errors.Avatar && <p>{errors.Avatar.message}</p>}</div>
         <Button type="submit">continue</Button>
-    </form>
+    </form>)}</motion.div>
 )
 } 
