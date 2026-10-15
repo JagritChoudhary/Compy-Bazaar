@@ -32,7 +32,7 @@ export default function SignUp() {
   const { isSignedIn } = useAuth();
   const router = useRouter();
 
-  // Radix Select doesn't reliably appear in FormData, so keep role in state
+  // shadCn Select doesn't reliably appear in FormData, so keep role in state
   const [role, setRole] = useState<Role>("buyer");
 
   const UserSchema = z.object({
@@ -221,7 +221,7 @@ export default function SignUp() {
                   <Label htmlFor="role">Register as</Label>
                   <Select
                     value={role}
-                    onValueChange={(v) => setRole(v as Role)}
+                    onValueChange={(v) => setRole(v as Role )} //strict type safety explicitly telling
                   >
                     <SelectTrigger id="role" className="w-full rounded-lg">
                       <SelectValue placeholder="Select a role" />

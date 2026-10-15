@@ -1,4 +1,4 @@
-"use client"
+
 
 import { motion } from "motion/react"
 import {Card,CardDescription,CardTitle} from "@/Components/ui/card-hover-effect"

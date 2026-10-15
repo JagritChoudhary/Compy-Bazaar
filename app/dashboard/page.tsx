@@ -21,8 +21,8 @@ const{userId} = await auth()
           //handling undefined and null 
       }
      const [buyer,creator] =  await Promise.all([
-       prisma.buyer.findUnique({where:{clerkID:userId}}),
-       prisma.creator.findUnique({where:{clerkID:userId}}) ] //we dont need to write await here as we wrote above
+       prisma.buyer.findUnique({where:{clerkId:userId}}),
+       prisma.creator.findUnique({where:{clerkId:userId}}) ] //we dont need to write await here as we wrote above
      )
 
     if(buyer){

@@ -1,9 +1,18 @@
-"use client";
-
-import { Plus } from "lucide-react";
-export default function CreatorDashboard() {
-  return (
-    <div>
-      </div>
-  );
+import { OnboardingDialogue } from "@/Components/dashboard/creator/Onboarding";
+import prisma from "@/lib/db";
+import { auth } from "@clerk/nextjs/server";
+export default async function CreatorDashboard() {
+  const { userId } = await auth();
+  if (!userId) {
+    throw new Error("not authenticated");
+  }
+  const onboarding = await prisma.creator.findUnique({
+    where: { clerkId: userId },
+    select: {
+      OnboardingComplete: true,
+    },
+  });
+  return <div>{!onboarding&&(
+    <OnboardingDialogue></OnboardingDialogue>
+  )}</div>;
 }
