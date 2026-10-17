@@ -30,7 +30,6 @@ model Buyer {
   email   String
   name    String?
 
-  orders    Products[]
   library   String[]
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
@@ -38,20 +37,28 @@ model Buyer {
 
 model Products {
   id          String   @id @default(uuid())
-  name        String
-  image       String //url
-  type        TYPE
+  title       String
+  image       String? //url of preview img
+  fileUrl     String?//downloadable link
+  type        TYPE?
   description String
+  price       Int @default(0)
   rating      Int
   tags        String[]
-  buyer       Buyer    @relation(fields: [BuyerId], references: [id])
-  BuyerId     String
-  creator     Creator  @relation(fields: [CreatorId], references: [id])
-  CreatorId   String
-}
+  status      ProductStatus @default(DRAFT)
+  slug        String        @unique
+  creator     Creator  @relation(fields: [creatorId], references: [id])
+  creatorId   String
+  @@index([creatorId])
+  @@index([status]) 
+}//can add rating index as well after rating table 
 
 enum TYPE {
   COMPONENT
   CODE_SNIPPET
   LOGO
+}
+enum ProductStatus {
+  DRAFT
+  PUBLISHED
 }
