@@ -6,19 +6,22 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
-
+//nullable fields to create acc before onboarding
 model Creator {
-  id                 String     @id @default(uuid())
-  clerkId            String     @unique
-  name               String
-  email              String
-  avatar             String?
+  id                 String   @id @default(cuid())
+  clerkId            String   @unique
+  name               String?
+  email              String?  @unique
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  Bio                String?  
   GithubUrl          String?
   TwitterUrl         String?
-  OnboardingComplete Boolean    @default(false)
+  avatar             String?
+  OnboardingComplete Boolean  @default(false)
+
   products           Products[]
-  createdAt          DateTime   @default(now())
-  updatedAt          DateTime   @updatedAt
 }
 
 model Buyer {
@@ -34,7 +37,7 @@ model Buyer {
 }
 
 model Products {
-  id          String   @id
+  id          String   @id @default(uuid())
   name        String
   image       String //url
   type        TYPE

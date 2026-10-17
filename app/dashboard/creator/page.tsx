@@ -6,13 +6,13 @@ export default async function CreatorDashboard() {
   if (!userId) {
     throw new Error("not authenticated");
   }
-  const onboarding = await prisma.creator.findUnique({
+  const creator = await prisma.creator.findUnique({
     where: { clerkId: userId },
     select: {
       OnboardingComplete: true,
     },
   });
-  return <div>{!onboarding&&(
+  return <div>{!creator || !creator.OnboardingComplete &&(
     <OnboardingDialogue></OnboardingDialogue>
   )}</div>;
 }
