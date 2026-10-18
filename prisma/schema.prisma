@@ -41,14 +41,15 @@ model Products {
   image       String? //url of preview img
   fileUrl     String?//downloadable link
   type        TYPE?
-  description String
+  description String?
   price       Int @default(0)
-  rating      Int
   tags        String[]
   status      ProductStatus @default(DRAFT)
   slug        String        @unique
   creator     Creator  @relation(fields: [creatorId], references: [id])
   creatorId   String
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
   @@index([creatorId])
   @@index([status]) 
 }//can add rating index as well after rating table 
