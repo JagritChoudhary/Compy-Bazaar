@@ -14,7 +14,7 @@ export async function POST(req:NextRequest){
   }
   const parsed = draftSchema.safeParse(await req.json())  //req is async 
   if(!parsed.success){
-    return NextResponse.json({message:"invalid format"})
+    return NextResponse.json({message:"invalid format",errors: parsed.error.issues})
   }
   const product = await prisma.products.create({
     data:{...parsed.data , slug:makeSlug(parsed.data.title), creatorId:creator.id}
