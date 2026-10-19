@@ -14,5 +14,6 @@ export default async function CreatorDashboard() {
   });
   return <div>{!creator || !creator.OnboardingComplete &&(
     <OnboardingDialogue></OnboardingDialogue>
+    
   )}</div>;
 }

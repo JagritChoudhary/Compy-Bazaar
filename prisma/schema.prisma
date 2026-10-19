@@ -29,7 +29,7 @@ model Buyer {
   clerkId String  @unique
   email   String
   name    String?
-
+  purchase    purchase[]
   library   String[]
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
@@ -50,9 +50,22 @@ model Products {
   creatorId   String
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
+  purchase    purchase[]
   @@index([creatorId])
   @@index([status]) 
 }//can add rating index as well after rating table 
+
+model purchase{
+  id       String @id @default(uuid())
+  buyerId  String
+  productId String
+  price     Int
+  createdAt DateTime   @default(now())
+  buyer     Buyer    @relation(fields: [buyerId], references: [id])
+  product   Products  @relation(fields: [productId], references: [id])
+
+  @@unique([buyerId, productId])
+}
 
 enum TYPE {
   COMPONENT
