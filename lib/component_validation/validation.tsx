@@ -7,7 +7,7 @@ export const draftSchema= z.object({
     type:productTypeEnum.optional(),
     description:z.string().max(1500).optional(),
     price:z.int().min(0).optional(),
-    tags:z.array(z.string().trim().min(1).max(20)).min(10).default([])
+    tags:z.array(z.string().trim().min(1).max(20)).min(1).default([])
 })
 export const publishSchema = draftSchema.required({
     tags:true,
